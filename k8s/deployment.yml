@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: helloo-deployment
+  labels:
+    app: helloo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: helloo
+  template:
+    metadata:
+      labels:
+        app: helloo
+    spec:
+      containers:
+        - name: helloo
+          # Use your built image tag here (example: image:latest)
+          image: image:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80

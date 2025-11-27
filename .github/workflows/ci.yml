@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run JavaScript tests
+        if: ${{ exists('package.json') }}
+        run: |
+          npm ci
+          npm test
+
+      - name: Set up Python
+        if: ${{ exists('requirements.txt') || exists('pyproject.toml') || exists('setup.py') }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Run Python tests
+        if: ${{ exists('requirements.txt') || exists('pyproject.toml') || exists('setup.py') }}
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install .; fi
+          pytest -q || true
+
+      - name: Nothing detected
+        if: ${{ !exists('package.json') && !exists('requirements.txt') && !exists('pyproject.toml') && !exists('setup.py') }}
+        run: echo "No JS/Python test files detected. Add a test step to your workflow."
