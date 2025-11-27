@@ -8,7 +8,7 @@ spec:
     app: helloo
   ports:
     - protocol: TCP
-      port: 80
-      targetPort: 80
+      port: 90
+      targetPort: 90
       # NodePort range is 30000-32767; choose an available port
       nodePort: 30080
