@@ -13,25 +13,34 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run JavaScript tests
-        if: ${{ exists('package.json') }}
         run: |
-          npm ci
-          npm test
+          if [ -f package.json ]; then
+            npm ci
+            npm test
+          else
+            echo "No package.json, skipping JS tests"
+          fi
 
       - name: Set up Python
-        if: ${{ exists('requirements.txt') || exists('pyproject.toml') || exists('setup.py') }}
         uses: actions/setup-python@v4
         with:
           python-version: '3.x'
 
       - name: Run Python tests
-        if: ${{ exists('requirements.txt') || exists('pyproject.toml') || exists('setup.py') }}
         run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          if [ -f pyproject.toml ]; then pip install .; fi
-          pytest -q || true
+          if [ -f requirements.txt ] || [ -f pyproject.toml ] || [ -f setup.py ]; then
+            python -m pip install --upgrade pip
+            if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+            if [ -f pyproject.toml ]; then pip install .; fi
+            pytest -q || true
+          else
+            echo "No Python project files detected, skipping Python tests"
+          fi
 
       - name: Nothing detected
-        if: ${{ !exists('package.json') && !exists('requirements.txt') && !exists('pyproject.toml') && !exists('setup.py') }}
-        run: echo "No JS/Python test files detected. Add a test step to your workflow."
+        run: |
+          if [ ! -f package.json ] && [ ! -f requirements.txt ] && [ ! -f pyproject.toml ] && [ ! -f setup.py ]; then
+            echo "No JS/Python test files detected. Add a test step to your workflow."
+          else
+            echo "Detected project files; CI ran relevant steps."
+          fi
